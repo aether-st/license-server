@@ -201,7 +201,10 @@ def create_app(config: Config | None = None, *, store: Store | None = None) -> F
             if not fulfillment.payment_confirmed(payment_id):
                 store.mark_failed(order.id, status="failed", error="платёж не подтверждён ЮKassa")
                 return jsonify({"ok": True, "ignored": "payment not confirmed"})
-            store.mark_paid(order.id)
+            # ЮKassa повторяет уведомления, поэтому «оплачен» ставим только пока
+            # ключ не выпущен: иначе повторный вебхук откатил бы статус issued.
+            if not store.license_for_order(order.id):
+                store.mark_paid(order.id)
             result = fulfillment.issue_for_payment(order_id=order.id, payment_id=payment_id)
         except (PaymentError, FulfillmentError, tokens.LicenseError) as exc:
             store.mark_failed(order.id, status="paid", error=str(exc))
@@ -391,7 +394,7 @@ def _return_url(config: Config, order_id: int) -> str:
     """Куда вернуть покупателя после оплаты."""
     if config.return_url:
         return config.return_url.format(order_id=order_id)
-    return f"https://aetherst.ru/asb/thanks.html?order={order_id}"
+    return f"https://aetherst.ru/asb/thanks/?order={order_id}"
 
 
 def _token_ok(config: Config, token: str) -> bool:

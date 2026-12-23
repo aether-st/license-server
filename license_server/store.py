@@ -239,14 +239,19 @@ class Store:
         return self.get_order(order_id)
 
     def mark_paid(self, order_id: int, *, payment_status: str = "succeeded") -> Order:
-        """Отметить заказ оплаченным (до выпуска ключа)."""
+        """Отметить заказ оплаченным (до выпуска ключа).
+
+        Заказ, по которому ключ уже выпущен, остаётся в статусе ``issued``:
+        ЮKassa повторяет уведомления, и повторный вебхук не должен откатывать
+        состояние назад.
+        """
         moment = now_iso()
         with self._connect() as conn:
             conn.execute(
                 """
                 UPDATE orders
-                   SET status = 'paid', payment_status = ?, paid_at = COALESCE(paid_at, ?),
-                       updated_at = ?
+                   SET status = CASE WHEN status = 'issued' THEN 'issued' ELSE 'paid' END,
+                       payment_status = ?, paid_at = COALESCE(paid_at, ?), updated_at = ?
                  WHERE id = ?
                 """,
                 (payment_status, moment, moment, order_id),

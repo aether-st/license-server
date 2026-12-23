@@ -219,6 +219,29 @@ def test_webhook_is_idempotent(client, store, fake_payments):
     assert len(store.list_licenses()) == 1
 
 
+def test_repeated_webhook_keeps_order_issued(client, store, fake_payments):
+    """Повторный вебхук не откатывает статус уже выданного заказа.
+
+    ЮKassa повторяет уведомления, и без этой защиты заказ возвращался в «оплачен»,
+    хотя ключ уже выпущен и отправлен покупателю.
+    """
+    order_id = make_invoice(client, "month").get_json()["order_id"]
+    payment_id = store.get_order(order_id).payment_id
+    fake_payments.status = "succeeded"
+
+    client.post("/webhook/yookassa", json=_notification(order_id, payment_id))
+    assert store.get_order(order_id).status == "issued"
+    first_paid_at = store.get_order(order_id).paid_at
+
+    for _ in range(3):
+        response = client.post("/webhook/yookassa", json=_notification(order_id, payment_id))
+        assert response.status_code == 200
+        order = store.get_order(order_id)
+        assert order.status == "issued", "повторный вебхук откатил статус заказа"
+        assert order.paid_at == first_paid_at
+    assert len(store.list_licenses()) == 1
+
+
 def test_webhook_ignores_unknown_payment(client, store):
     """Уведомление по незнакомому платежу не выпускает ключ."""
     response = client.post(
