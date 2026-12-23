@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASB — ваш лицензионный ключ</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--bg:#0a0a0f;--card:#1a1a25;--line:#2a2a3a;--text:#e8e8f0;--muted:#8888a0;--accent:#6366f1;--accent2:#a855f7;--ok:#22c55e}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;
+display:flex;align-items:center;justify-content:center;padding:20px;background-image:radial-gradient(circle at 50% 0%,#1e1b4b 0%,var(--bg) 60%)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:32px;max-width:620px;width:100%}
+h1{font-size:1.45em;margin-bottom:8px}
+p{color:var(--muted);font-size:.94em;margin-bottom:14px}
+.key{background:#0a0a0f;border:1px dashed var(--accent);border-radius:10px;padding:14px;font-family:ui-monospace,monospace;
+font-size:.95em;word-break:break-all;user-select:all;margin:14px 0;color:#c4b5fd}
+button{padding:11px 18px;border:0;border-radius:9px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer;font-size:.95em}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--text);font-weight:500}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.steps{background:#0a0a0f;border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:.9em;color:var(--muted);margin-top:16px}
+.steps b{color:var(--text)}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);
+border-radius:50%;animation:r .8s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes r{to{transform:rotate(360deg)}}
+.ok{color:var(--ok)}.bad{color:#ef4444}
+code{font-family:ui-monospace,monospace;background:#0a0a0f;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--accent2)}
+a{color:var(--accent2)}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1 id="title"><span class="spin"></span>Проверяем оплату…</h1>
+  <p id="sub">Обычно ключ выпускается в течение минуты. Страница обновляется сама — закрывать её не нужно.</p>
+  <div id="key-box" style="display:none">
+    <div class="key" id="key"></div>
+    <div class="row">
+      <button id="copy">Скопировать ключ</button>
+      <button class="ghost" onclick="poll()">Обновить</button>
+    </div>
+  </div>
+  <div class="steps">
+    <b>Как активировать</b><br>
+    1. Откройте ASB — появится экран активации.<br>
+    2. Вставьте ключ в поле «У меня уже есть лицензионный ключ».<br>
+    3. Нажмите «Активировать». Интернет не нужен.
+  </div>
+  <p style="margin-top:16px" id="tail">Не появился ключ в течение 10 минут? Напишите в <a href="https://t.me/Ish1ra">Telegram @Ish1ra</a>, указав номер заказа <span id="order-id">—</span>.</p>
+</div>
+
+<script>
+const params = new URLSearchParams(location.search);
+const orderId = params.get('order') || sessionStorage.getItem('asb_order') || '';
+const title = document.getElementById('title');
+const sub = document.getElementById('sub');
+const keyBox = document.getElementById('key-box');
+const keyEl = document.getElementById('key');
+document.getElementById('order-id').textContent = orderId || '—';
+
+let attempts = 0;
+
+function showKey(token, expiresAt){
+  title.textContent = 'Оплата получена — вот ваш ключ';
+  sub.className = 'ok';
+  sub.textContent = 'Ключ действует до ' + String(expiresAt).slice(0, 10) + '. Копию отправили на почту.';
+  keyEl.textContent = token;
+  keyBox.style.display = 'block';
+}
+
+async function poll(){
+  if (!orderId){ title.textContent = 'Не указан номер заказа'; return; }
+  try {
+    const response = await fetch('/api/order/' + encodeURIComponent(orderId));
+    const data = await response.json();
+    if (data.key){ showKey(data.key, data.expires_at); return; }
+    attempts += 1;
+    if (attempts > 40){
+      title.textContent = 'Оплата обрабатывается дольше обычного';
+      sub.textContent = 'ЮKassa подтверждает платёж. Ключ придёт на почту, а эта страница покажет его при обновлении.';
+    }
+  } catch (error){
+    sub.className = 'bad';
+    sub.textContent = 'Не удалось проверить статус заказа. Попробуем ещё раз через несколько секунд.';
+  }
+}
+
+document.getElementById('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(keyEl.textContent); 
+    document.getElementById('copy').textContent = 'Скопировано ✓';
+    setTimeout(() => {document.getElementById('copy').textContent = 'Скопировать ключ';}, 2000);
+  } catch (error){ alert('Скопируйте ключ вручную: выделите текст выше.'); }
+});
+
+poll();
+setInterval(() => {if (!keyBox.style.display || keyBox.style.display === 'none') poll();}, 5000);
+</script>
+</body>
+</html>

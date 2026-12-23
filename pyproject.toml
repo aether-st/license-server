@@ -1,0 +1,21 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q --strict-markers"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+exclude = [".venv", "venv", "dist", "build", "*.egg-info"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "C4", "RUF", "S"]
+ignore = [
+    "S101",   # assert в тестах
+    "S105", "S106", "S107",  # «возможный пароль» в строках — у нас пароли из окружения
+    "RUF001", "RUF002", "RUF003",  # кириллица в текстах: код и интерфейс русскоязычные
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S105", "S106", "S108"]

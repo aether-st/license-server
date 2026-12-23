@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>ASB — вход оператора</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;background:#0a0a0f;color:#e8e8f0;
+display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:20px}
+form{background:#1a1a25;border:1px solid #2a2a3a;border-radius:16px;padding:32px;width:100%;max-width:400px}
+h1{font-size:1.4em;margin:0 0 16px}
+label{display:block;font-size:.78em;color:#8888a0;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+input{width:100%;padding:12px;background:#0a0a0f;border:1px solid #2a2a3a;border-radius:8px;color:#e8e8f0;
+font-family:ui-monospace,monospace;margin-bottom:12px;box-sizing:border-box}
+input:focus{outline:none;border-color:#6366f1}
+button{width:100%;padding:12px;border:0;border-radius:8px;background:#6366f1;color:#fff;font-weight:700;cursor:pointer}
+button:hover{background:#4f46e5}
+.err{color:#ef4444;font-size:.85em;min-height:1.2em}
+</style>
+</head>
+<body>
+<form id="f">
+  <h1>Админка лицензий ASB</h1>
+  <label for="token">Токен оператора</label>
+  <input type="password" id="token" autocomplete="current-password" required>
+  <button type="submit">Войти</button>
+  <div class="err" id="err"></div>
+</form>
+<script>
+document.getElementById('f').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const token = document.getElementById('token').value;
+  const response = await fetch('/api/admin/login', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({token}),
+  });
+  if (response.ok) location.href = '/admin';
+  else document.getElementById('err').textContent = 'Неверный токен';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>ASB — заказы и ключи</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;background:#0a0a0f;color:#e8e8f0;margin:0;padding:24px}
+h1{font-size:1.5em}
+h2{font-size:1.1em;margin-top:32px;color:#a5a5c0}
+.cards{display:flex;gap:12px;flex-wrap:wrap}
+.card{background:#1a1a25;border:1px solid #2a2a3a;border-radius:12px;padding:16px;min-width:150px}
+.card b{display:block;font-size:1.6em;color:#a855f7}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.86em}
+th,td{padding:8px;text-align:left;border-bottom:1px solid #2a2a3a;vertical-align:top}
+th{color:#8888a0;font-weight:600}
+tr:hover td{background:#15151f}
+code{font-family:ui-monospace,monospace;font-size:.9em;word-break:break-all}
+.mono{font-family:ui-monospace,monospace}
+button{padding:6px 10px;border:0;border-radius:6px;background:#2a2a3a;color:#e8e8f0;cursor:pointer;font-size:.85em}
+button.primary{background:#6366f1;color:#fff;font-weight:600}
+input,select{padding:8px;background:#0a0a0f;border:1px solid #2a2a3a;border-radius:6px;color:#e8e8f0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.ok{color:#22c55e}
+.bad{color:#ef4444}
+.muted{color:#8888a0}
+#issued{background:#0a0a0f;border:1px dashed #6366f1;border-radius:8px;padding:12px;margin-top:12px;display:none}
+</style>
+</head>
+<body>
+<h1>ASB — заказы и лицензии</h1>
+<div class="cards" id="stats"></div>
+
+<h2>Выдать ключ вручную</h2>
+<div class="row">
+  <select id="m-tariff"></select>
+  <input id="m-code" placeholder="XXXX-XXXX-XXXX-XXXX" size="22">
+  <input id="m-email" placeholder="почта покупателя (необязательно)" size="28">
+  <input id="m-comment" placeholder="комментарий (перевод, замена ПК)" size="30">
+  <label class="muted"><input type="checkbox" id="m-send" checked> отправить письмом</label>
+  <button class="primary" onclick="issueManual()">Выпустить</button>
+</div>
+<div id="issued"></div>
+
+<h2>Заказы</h2>
+<div class="row">
+  <select id="f-status" onchange="load()">
+    <option value="">все статусы</option>
+    <option value="created">создан</option>
+    <option value="pending">ждёт оплаты</option>
+    <option value="paid">оплачен</option>
+    <option value="issued">ключ выдан</option>
+    <option value="failed">сбой</option>
+    <option value="refunded">возврат</option>
+  </select>
+  <input id="f-search" placeholder="поиск: код, почта, платёж, №" size="28">
+  <button onclick="load()">Обновить</button>
+</div>
+<table>
+  <thead><tr><th>№</th><th>Статус</th><th>Тариф</th><th>₽</th><th>Компьютер</th><th>Почта</th><th>Платёж</th><th>Ключ</th><th></th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+
+<h2>Последние ключи</h2>
+<table><thead><tr><th>serial</th><th>заказ</th><th>тариф</th><th>истекает</th><th>письмо</th></tr></thead>
+<tbody id="keys"></tbody></table>
+
+<script>
+const STATUS = {
+  created: 'создан', pending: 'ждёт оплаты', paid: 'оплачен', issued: 'ключ выдан',
+  failed: 'сбой', refunded: 'возврат',
+};
+const bad = new Set(['failed']);
+
+async function api(url, options) {
+  const response = await fetch(url, options);
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || ('HTTP ' + response.status));
+  return data;
+}
+
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[ch]));
+}
+
+async function loadTariffs() {
+  const data = await api('/api/tariffs');
+  document.getElementById('m-tariff').innerHTML = data.tariffs
+    .map(t => `<option value="${t.code}">${esc(t.name)} — ${t.price} ₽</option>`).join('');
+}
+
+async function load() {
+  const status = document.getElementById('f-status').value;
+  const search = document.getElementById('f-search').value;
+  const data = await api(`/api/admin/orders?status=${encodeURIComponent(status)}&search=${encodeURIComponent(search)}`);
+  const stats = data.stats;
+  document.getElementById('stats').innerHTML = [
+    `<div class="card">Оплачено<b>${stats.paid_total_rub} ₽</b></div>`,
+    `<div class="card">Ключей выпущено<b>${stats.licenses_issued}</b></div>`,
+    ...Object.entries(stats.orders_by_status).map(([key, value]) =>
+      `<div class="card">${STATUS[key] || key}<b>${value}</b></div>`),
+  ].join('');
+  document.getElementById('rows').innerHTML = data.orders.map(order => `
+    <tr>
+      <td class="mono">${order.id}</td>
+      <td class="${bad.has(order.status) ? 'bad' : 'ok'}">${STATUS[order.status] || order.status}
+        ${order.last_error ? `<div class="muted">${esc(order.last_error)}</div>` : ''}</td>
+      <td>${esc(order.plan)}</td>
+      <td>${order.amount}</td>
+      <td class="mono">${esc(order.machine_code)}</td>
+      <td>${esc(order.email) || '<span class="muted">—</span>'}
+        ${order.notified_at ? '<div class="ok">письмо отправлено</div>' : ''}</td>
+      <td class="mono muted">${esc(order.payment_id) || '—'}</td>
+      <td class="mono">${order.serial
+        ? `#${order.serial}<div class="muted">до ${esc((order.expires_at || '').slice(0, 10))}</div>`
+        : '<span class="muted">—</span>'}</td>
+      <td>
+        ${order.serial ? `<button onclick="showKey(${order.id})">Ключ</button>` : ''}
+        ${order.serial && order.email ? `<button onclick="resend(${order.id})">Письмо</button>` : ''}
+        ${order.payment_id && ['issued', 'paid'].includes(order.status)
+          ? `<button onclick="refund(${order.id})">Возврат</button>` : ''}
+      </td>
+    </tr>`).join('') || '<tr><td colspan="9" class="muted">Заказов нет</td></tr>';
+}
+
+async function showKey(orderId) {
+  const data = await api(`/api/admin/orders/${orderId}/key`);
+  showIssued(`Заказ #${orderId}, ключ #${data.serial}<br><code>${esc(data.token)}</code>`);
+}
+
+async function resend(orderId) {
+  try {
+    const data = await api(`/api/admin/orders/${orderId}/resend`, {method: 'POST'});
+    showIssued(data.ok ? `Письмо по заказу #${orderId} отправлено.` : `Не отправлено: ${esc(data.error)}`);
+  } catch (error) {
+    showIssued(`Ошибка: ${esc(error.message)}`);
+  }
+}
+
+async function refund(orderId) {
+  if (!confirm(`Оформить возврат по заказу #${orderId}?`)) return;
+  try {
+    await api(`/api/admin/orders/${orderId}/refund`, {method: 'POST'});
+    showIssued(`Возврат по заказу #${orderId} оформлен.`);
+    load();
+  } catch (error) {
+    showIssued(`Ошибка: ${esc(error.message)}`);
+  }
+}
+
+function showIssued(html) {
+  const box = document.getElementById('issued');
+  box.style.display = 'block';
+  box.innerHTML = html;
+}
+
+async function issueManual() {
+  const body = {
+    tariff: document.getElementById('m-tariff').value,
+    machine_code: document.getElementById('m-code').value,
+    email: document.getElementById('m-email').value,
+    comment: document.getElementById('m-comment').value,
+    send_email: document.getElementById('m-send').checked,
+  };
+  try {
+    const data = await api('/api/admin/issue', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body),
+    });
+    const mail = data.email_sent
+      ? '<div class="ok">письмо отправлено</div>'
+      : `<div class="muted">письмо: ${esc(data.email_error || 'не отправлено')}</div>`;
+    showIssued(
+      `Заказ #${data.order_id}, ключ #${data.serial} (${esc(data.plan)}), ` +
+      `до ${String(data.expires_at).slice(0, 10)}<br><code>${esc(data.key)}</code>${mail}`
+    );
+    load();
+  } catch (error) {
+    showIssued(`Ошибка: ${esc(error.message)}`);
+  }
+}
+
+loadTariffs().then(load);
+setInterval(load, 30000);
+</script>
+</body>
+</html>

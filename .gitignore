@@ -1,0 +1,20 @@
+# Секреты и данные
+.env
+*.pem
+*.db
+*.db-wal
+*.db-shm
+orders.db*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Системное
+.DS_Store
+*.log

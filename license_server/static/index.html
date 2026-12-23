@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASB — учёт и касса для малого бизнеса | Aether Studio</title>
+<meta name="description" content="ASB — локальная замена 1С для кофеен, магазинов и салонов: продажи в один клик, склад, касса, чеки в ОФД. Данные остаются на вашем компьютере. Пробный период 3 дня, подписка от 499 ₽.">
+<link rel="canonical" href="https://aetherst.ru/asb/">
+<meta property="og:title" content="ASB — учёт для малого бизнеса">
+<meta property="og:description" content="Локальная замена 1С: продажи, склад, касса и чеки в ОФД. Данные не покидают ваш компьютер.">
+<meta property="og:type" content="website">
+<style>
+:root{--bg:#0a0a0f;--card:#1a1a25;--line:#2a2a3a;--text:#e8e8f0;--muted:#8888a0;--accent:#6366f1;--accent2:#a855f7;--ok:#22c55e}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+header{border-bottom:1px solid var(--line);padding:14px 0;position:sticky;top:0;background:rgba(10,10,15,.92);backdrop-filter:blur(8px);z-index:10}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.logo{font-weight:800;font-size:1.05em;letter-spacing:.4px}
+.logo span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+nav a{color:var(--muted);font-size:.9em;margin-left:18px}
+.hero{padding:64px 0 40px;text-align:center;background:radial-gradient(circle at 50% 0%,#1e1b4b 0%,var(--bg) 62%)}
+h1{font-size:clamp(1.9em,4.6vw,3em);line-height:1.18;margin-bottom:16px}
+h1 em{font-style:normal;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.lead{color:var(--muted);font-size:1.08em;max-width:660px;margin:0 auto 26px}
+.cta{display:inline-flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.btn{display:inline-block;padding:13px 24px;border-radius:10px;font-weight:700;border:1px solid transparent;cursor:pointer;font-size:1em}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#4f46e5;text-decoration:none}
+.btn-ghost{border-color:var(--line);color:var(--text);background:transparent}
+.btn-ghost:hover{border-color:var(--accent);text-decoration:none}
+.hint{color:var(--muted);font-size:.85em;margin-top:12px}
+section{padding:52px 0;border-top:1px solid var(--line)}
+h2{font-size:1.6em;margin-bottom:10px}
+.sub{color:var(--muted);margin-bottom:28px;max-width:720px}
+.grid{display:grid;gap:16px}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.grid-4{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card h3{font-size:1.02em;margin-bottom:8px}
+.card p{color:var(--muted);font-size:.92em}
+.badge{display:inline-block;font-size:.75em;padding:3px 9px;border-radius:99px;background:rgba(99,102,241,.14);color:#a5b4fc;margin-bottom:10px}
+.tariff{display:flex;flex-direction:column;gap:10px;position:relative;transition:.18s}
+.tariff:hover{transform:translateY(-3px);border-color:var(--accent)}
+.tariff.best{border-color:var(--accent2);box-shadow:0 0 0 1px rgba(168,85,247,.35)}
+.tariff .name{color:var(--muted);font-size:.9em}
+.tariff .price{font-size:1.75em;font-weight:800}
+.tariff .per{color:var(--muted);font-size:.82em}
+.tariff ul{list-style:none;font-size:.88em;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.tariff li::before{content:"✓ ";color:var(--ok)}
+.steps{counter-reset:s;display:grid;gap:14px}
+.step{display:flex;gap:14px;align-items:flex-start}
+.step .n{flex:0 0 30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.9em}
+.step code{background:#0a0a0f;border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-family:ui-monospace,monospace;color:var(--accent2)}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600}
+details p{color:var(--muted);margin-top:10px;font-size:.93em}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:.88em}
+footer a{color:var(--muted)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.modal.open{display:flex}
+.modal .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;max-width:480px;width:100%;max-height:90vh;overflow:auto}
+.modal h3{margin-bottom:6px}
+.modal p{color:var(--muted);font-size:.9em;margin-bottom:16px}
+label{display:block;font-size:.78em;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:14px 0 6px}
+input,select{width:100%;padding:12px;background:#0a0a0f;border:1px solid var(--line);border-radius:9px;color:var(--text);font-size:1em}
+input.code{font-family:ui-monospace,monospace;text-align:center;letter-spacing:2px}
+input:focus,select:focus{outline:none;border-color:var(--accent)}
+.err{color:#ef4444;font-size:.87em;min-height:1.2em;margin-top:10px}
+.note{background:rgba(234,179,8,.1);border:1px solid rgba(234,179,8,.3);color:#fcd34d;border-radius:10px;padding:10px 14px;font-size:.86em;margin-top:14px}
+.ok{color:var(--ok)}
+kbd{background:#0a0a0f;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-family:ui-monospace,monospace;font-size:.85em}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="logo">ASB · <span>Aether Studio</span></div>
+    <nav>
+      <a href="#prices">Тарифы</a>
+      <a href="#how">Как купить</a>
+      <a href="#faq">Вопросы</a>
+      <a href="https://github.com/aether-st/ASB/releases/latest">Скачать</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>Учёт и касса для малого бизнеса —<br><em>без 1С и без облака</em></h1>
+    <p class="lead">
+      ASB ставится на ваш компьютер: продажи в один клик со сканером штрихкода, склад,
+      касса, расчётный счёт и фискальные чеки в ОФД. База, лицензия и бэкапы лежат
+      рядом с программой и никуда не отправляются — интернет нужен только для активации.
+    </p>
+    <div class="cta">
+      <a class="btn btn-primary" href="https://github.com/aether-st/ASB/releases/latest">Скачать и попробовать 3 дня</a>
+      <a class="btn btn-ghost" href="#prices">Купить лицензию</a>
+    </div>
+    <p class="hint">Windows 10/11 и Linux · пробный период 3 дня без карты · оплата картой через ЮKassa</p>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>Почему не 1С</h2>
+    <p class="sub">Мы делали ASB для кофеен, магазинов, салонов и самозанятых, где бухгалтер не нужен, а разбираться в настройках некогда.</p>
+    <div class="grid grid-3">
+      <div class="card"><span class="badge">Экономия</span><h3>Подписка вместо лицензии за 15 000 ₽</h3><p>1С для розницы стоит десятки тысяч рублей плюс обновления и сопровождение. ASB — от 499 ₽ в месяц, отменить можно в любой момент.</p></div>
+      <div class="card"><span class="badge">Приватность</span><h3>Данные не уходят в облако</h3><p>База SQLite лежит на вашем диске, ежедневные бэкапы и проверка целостности. Никаких «серверов партнёра» и ежемесячных списаний за место в облаке.</p></div>
+      <div class="card"><span class="badge">Контроль</span><h3>Продавец не видит деньги</h3><p>Жёсткие роли: у продавца только касса и товары. Отчёты, закупки, счета и настройки — у директора. Все действия пишутся в неизменяемый журнал.</p></div>
+      <div class="card"><span class="badge">Касса</span><h3>Фискальные чеки в ОФД</h3><p>Поддержаны АТОЛ Онлайн и ЮKassa: чек уходит в ОФД автоматически, ошибки отправки видны и повторяются без потери продажи.</p></div>
+      <div class="card"><span class="badge">Продажи</span><h3>Один клик на продажу</h3><p>Сканер штрихкода, поиск по названию, остатки и прибыль на экране «Сегодня». Кассир не думает — он продаёт.</p></div>
+      <div class="card"><span class="badge">Надёжность</span><h3>Операция не теряется при отключении света</h3><p>SQLite в режиме FULL, подтверждённая продажа выживает при пропаже питания. 200+ автотестов и проверка целостности базы при каждом запуске.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="prices">
+  <div class="wrap">
+    <h2>Тарифы</h2>
+    <p class="sub">Одна лицензия — один компьютер. Ключ привязывается к вашему компьютеру и работает без интернета. Меняете компьютер — бесплатно выпустим новый ключ.</p>
+    <div class="grid grid-4" id="tariffs"></div>
+    <div class="note">Первый месяц по тарифу «1 месяц» — самый простой способ проверить программу на своей торговой точке. Остальные тарифы выгоднее в пересчёте на месяц.</div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>Как купить: три шага</h2>
+    <p class="sub">Ничего настраивать заранее не нужно. Скачайте программу, запустите — она сама создаст базу и пароль директора.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><b>Скачайте и запустите ASB.</b><br><span style="color:var(--muted)">Пройдите 3-дневный пробный период. На экране активации нажмите на код компьютера, чтобы скопировать его: <code>XXXX-XXXX-XXXX-XXXX</code>.</span></div></div>
+      <div class="step"><div class="n">2</div><div><b>Оплатите тариф на этой странице.</b><br><span style="color:var(--muted)">Вставьте скопированный код компьютера, укажите почту — и оплатите картой. Ключ выпустится автоматически в течение минуты после оплаты.</span></div></div>
+      <div class="step"><div class="n">3</div><div><b>Вставьте ключ в программу.</b><br><span style="color:var(--muted)">Ключ придёт на почту и появится на экране активации. Нажмите «Активировать» — интернет для активации не нужен.</span></div></div>
+    </div>
+    <p class="hint">Оплата не прошла, потеряли ключ, меняете компьютер? Напишите нам — решим вручную: <a href="https://t.me/Ish1ra">Telegram @Ish1ra</a>.</p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>Частые вопросы</h2>
+    <details><summary>Программа работает без интернета?</summary><p>Да. Интернет нужен только чтобы оплатить лицензию и получить ключ. Сама программа, база и активация работают офлайн.</p></details>
+    <details><summary>Что будет, когда срок ключа закончится?</summary><p>Данные никуда не денутся: база остаётся на диске. Программа попросит продлить лицензию — новый ключ вы получите тем же способом.</p></details>
+    <details><summary>Я меняю компьютер. Ключ переносится?</summary><p>Да, бесплатно. Напишите нам код нового компьютера — выпустим новый ключ на оставшийся срок.</p></details>
+    <details><summary>Какие чеки и касса поддерживаются?</summary><p>АТОЛ Онлайн и облачные кассы с REST-приёмом чеков, а также ЮKassa. Если у вас своя ККМ, можно работать без интеграции: чеки пробьёт она.</p></details>
+    <details><summary>Сколько человек могут работать в программе?</summary><p>Неограниченно, роли «директор» и «продавец». Лицензия привязана к компьютеру, а не к числу сотрудников.</p></details>
+    <details><summary>Есть ли возврат?</summary><p>Да. Если программа не подошла в течение первых 14 дней — вернём деньги без вопросов, напишите в Telegram.</p></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>© 2026 Aether Studio · <a href="https://aetherst.ru">aetherst.ru</a> · <a href="https://github.com/aether-st/ASB">исходный код и релизы</a> · <a href="https://t.me/Ish1ra">Telegram @Ish1ra</a></p>
+    <p style="margin-top:6px">ASB — проприетарное ПО. Продажи — самозанятый, чек приходит на почту после оплаты.</p>
+  </div>
+</footer>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <h3 id="m-title">Оплата лицензии</h3>
+    <p id="m-sub">Вставьте код компьютера с экрана активации ASB.</p>
+    <label for="m-code">Код компьютера</label>
+    <input class="code" id="m-code" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">
+    <label for="m-email">Почта для ключа</label>
+    <input id="m-email" type="email" placeholder="you@example.com" autocomplete="email">
+    <div class="err" id="m-err"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:16px" id="m-pay">Перейти к оплате</button>
+    <button class="btn btn-ghost" style="width:100%;margin-top:8px" id="m-close">Отмена</button>
+    <p class="hint" style="text-align:center">Оплата картой через ЮKassa. Чек придёт на почту.</p>
+  </div>
+</div>
+
+<script>
+const FALLBACK = [
+  {code:'month', name:'1 месяц', price:499, days:30},
+  {code:'3month', name:'3 месяца', price:1299, days:90},
+  {code:'6month', name:'6 месяцев', price:2399, days:180},
+  {code:'year', name:'1 год', price:4499, days:365},
+];
+const MONTHLY = {month:499, '3month':433, '6month':400, year:375};
+const BEST = '6month';
+let tariffs = FALLBACK;
+let current = null;
+
+function esc(value){return String(value ?? '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));}
+
+function renderTariffs(){
+  document.getElementById('tariffs').innerHTML = tariffs.map(t => `
+    <div class="card tariff ${t.code === BEST ? 'best' : ''}">
+      ${t.code === BEST ? '<span class="badge">выгоднее всего</span>' : ''}
+      <div class="name">${esc(t.name)}</div>
+      <div class="price">${t.price} ₽</div>
+      <div class="per">${MONTHLY[t.code] ? MONTHLY[t.code] + ' ₽ / месяц' : ''}</div>
+      <ul>
+        <li>${t.days} дней работы</li>
+        <li>1 компьютер, без привязки к числу сотрудников</li>
+        <li>обновления и поддержка</li>
+      </ul>
+      <button class="btn btn-primary" data-code="${esc(t.code)}">Купить</button>
+    </div>`).join('');
+  document.querySelectorAll('[data-code]').forEach(button =>
+    button.addEventListener('click', () => openModal(button.dataset.code)));
+}
+
+function openModal(code){
+  current = tariffs.find(t => t.code === code) || tariffs[0];
+  document.getElementById('m-title').textContent = `Оплата: ${current.name} — ${current.price} ₽`;
+  document.getElementById('m-err').textContent = '';
+  document.getElementById('modal').classList.add('open');
+  document.getElementById('m-code').focus();
+}
+
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+
+async function pay(){
+  const machine = document.getElementById('m-code').value.trim();
+  const email = document.getElementById('m-email').value.trim();
+  const err = document.getElementById('m-err');
+  err.textContent = '';
+  if (!/^[A-Za-z2-7]{4}(-?[A-Za-z2-7]{4}){3}$/.test(machine)){
+    err.textContent = 'Код компьютера должен выглядеть как XXXX-XXXX-XXXX-XXXX. Скопируйте его с экрана активации ASB.';
+    return;
+  }
+  const button = document.getElementById('m-pay');
+  button.disabled = true;
+  button.textContent = 'Создаём счёт…';
+  try {
+    const response = await fetch('/api/invoice', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({tariff: current.code, machine_code: machine, email}),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.payment_url) throw new Error(data.error || 'Не удалось создать счёт');
+    sessionStorage.setItem('asb_order', String(data.order_id));
+    location.href = data.payment_url;
+  } catch (error){
+    err.textContent = error.message + ' Если не получится — напишите в Telegram @Ish1ra.';
+    button.disabled = false;
+    button.textContent = 'Перейти к оплате';
+  }
+}
+
+document.getElementById('m-pay').addEventListener('click', pay);
+document.getElementById('m-close').addEventListener('click', closeModal);
+document.getElementById('modal').addEventListener('click', event => {if (event.target.id === 'modal') closeModal();});
+document.getElementById('m-code').addEventListener('keydown', event => {if (event.key === 'Enter') pay();});
+
+fetch('/api/tariffs').then(r => r.json()).then(data => {
+  if (Array.isArray(data.tariffs) && data.tariffs.length) {tariffs = data.tariffs; renderTariffs();}
+}).catch(() => {});
+renderTariffs();
+</script>
+</body>
+</html>
