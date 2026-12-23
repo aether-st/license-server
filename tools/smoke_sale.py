@@ -21,7 +21,7 @@ import sys
 import tempfile
 import threading
 from pathlib import Path
-from urllib.request import Request, urlopen  # noqa: S310 - только localhost
+from urllib.request import Request, urlopen  # noqa: S310 - адреса только 127.0.0.1
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -110,7 +110,7 @@ def main() -> int:
 
     for _ in range(50):
         try:
-            urlopen(f"http://127.0.0.1:{PORT}/api/health", timeout=1)
+            urlopen(f"http://127.0.0.1:{PORT}/api/health", timeout=1)  # noqa: S310
             break
         except OSError:
             time.sleep(0.1)
@@ -205,7 +205,7 @@ def _post_json(url: str, payload: dict) -> dict:
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    with urlopen(request, timeout=10) as response:
+    with urlopen(request, timeout=10) as response:  # noqa: S310
         return json.loads(response.read().decode("utf-8"))
 
 
@@ -213,7 +213,7 @@ def _get_json(url: str) -> dict:
     """GET JSON и разбор ответа."""
     import json
 
-    with urlopen(url, timeout=10) as response:
+    with urlopen(url, timeout=10) as response:  # noqa: S310
         return json.loads(response.read().decode("utf-8"))
 
 
