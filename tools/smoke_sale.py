@@ -199,7 +199,7 @@ def _post_json(url: str, payload: dict) -> dict:
     """POST JSON и разбор ответа."""
     import json
 
-    request = Request(
+    request = Request(  # noqa: S310 - адрес задаёт сам инструмент (127.0.0.1)
         url,
         data=json.dumps(payload).encode("utf-8"),
         headers={"Content-Type": "application/json"},
